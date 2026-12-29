@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+
+# Confirm KACS assets and theme files reached the chroot (originals are preserved
+# in /usr/share/kacs/assets; Plymouth uses a build-time PNG conversion).
+test -f /usr/share/plymouth/themes/kacs/kacs.plymouth
+test -f /usr/share/plymouth/themes/kacs/kacs.script
+test -f /usr/share/plymouth/themes/kacs/bootpage.png
+test -f /usr/share/kacs/assets/bootpage.jpeg
+test -f /usr/share/kacs/assets/icon.png
+test -f /usr/share/icons/hicolor/1024x1024/apps/kacs.png
+
+# Record the live prototype identity and explicit limitations.
+cat > /etc/kacs-release <<'EOF'
+KACS_OS_NAME="KACS OS"
+KACS_OS_BASE="Kali Linux 2026.4 (kali-last-snapshot)"
+KACS_OS_STEP="STEP 02 live prototype"
+KACS_OS_LIMITATIONS="No persistence, installer, desktop, AI runtime, or model artifacts"
+EOF
+
+# Keep NetworkManager enabled for live network detection.
+systemctl enable NetworkManager.service >/dev/null 2>&1 || true
+
+# Rebuild initramfs so the custom Plymouth theme is available during early boot.
+update-initramfs -u -k all

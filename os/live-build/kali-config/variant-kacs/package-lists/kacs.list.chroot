@@ -1,0 +1,45 @@
+# KACS OS STEP 02 minimal live package profile.
+# Scope: live boot, hardware detection, network connectivity, terminal,
+# diagnostics, filesystem management and essential administration.
+# Transitive dependencies are recorded in the generated package manifest.
+kali-defaults
+kali-linux-firmware
+network-manager
+systemd-resolved
+wpasupplicant
+wireless-regdb
+iw
+wireless-tools
+rfkill
+ethtool
+iproute2
+iputils-ping
+bind9-dnsutils
+net-tools
+curl
+wget
+ca-certificates
+sudo
+pciutils
+usbutils
+lshw
+htop
+procps
+psmisc
+lsof
+less
+nano
+vim-tiny
+tmux
+tree
+parted
+gdisk
+dosfstools
+e2fsprogs
+exfatprogs
+ntfs-3g
+kbd
+console-setup
+locales
+tzdata
+plymouth
