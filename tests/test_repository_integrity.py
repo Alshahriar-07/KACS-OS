@@ -164,10 +164,16 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(pattern=pattern):
                 self.assertIn(pattern, text)
 
-    def test_no_application_modules_created(self) -> None:
+    def test_no_unimplemented_application_modules_created(self) -> None:
+        # STEP 02 legitimately creates os/ (Kali Live Build configuration) and
+        # boot/ (GRUB, Plymouth, Syslinux configuration) with real files.
+        for implemented_dir in ("os", "boot"):
+            with self.subTest(directory=implemented_dir):
+                path = ROOT / implemented_dir
+                self.assertTrue(path.is_dir(), f"missing implemented directory: {implemented_dir}")
+                real_files = [p for p in path.rglob("*") if p.is_file()]
+                self.assertGreater(len(real_files), 0, f"empty implementation directory: {implemented_dir}")
         for fake_dir in (
-            "os",
-            "boot",
             "desktop",
             "services",
             "ai",
@@ -180,7 +186,7 @@ class RepositoryIntegrityTests(unittest.TestCase):
             with self.subTest(directory=fake_dir):
                 self.assertFalse(
                     (ROOT / fake_dir).exists(),
-                    f"unexpected implementation directory exists: {fake_dir}",
+                    f"unexpected application module directory exists before its planned step: {fake_dir}",
                 )
 
 
