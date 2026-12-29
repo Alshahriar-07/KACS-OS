@@ -1,0 +1,8 @@
+# KACS OS Plymouth script theme: static Bootpage image, no animation.
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+background = Image("bootpage.png");
+scaled = background.Scale(screen_width, screen_height);
+sprite = Sprite(scaled);
+sprite.SetPosition(0, 0, 0);

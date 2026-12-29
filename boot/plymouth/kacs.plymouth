@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=KACS OS
+Description=KACS OS static boot splash using the existing Bootpage artwork
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/kacs
+ScriptFile=/usr/share/plymouth/themes/kacs/kacs.script

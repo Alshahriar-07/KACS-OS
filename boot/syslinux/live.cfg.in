@@ -1,0 +1,12 @@
+label kacs-live
+  menu label ^KACS OS Live (temporary session)
+  menu default
+  linux @LINUX@
+  initrd @INITRD@
+  append @APPEND_LIVE@ console=tty0 console=ttyS0,115200
+
+label kacs-live-failsafe
+  menu label KACS OS Live (failsafe / diagnostic mode)
+  linux @LINUX@
+  initrd @INITRD@
+  append @APPEND_LIVE_FAILSAFE@ console=tty0 console=ttyS0,115200
