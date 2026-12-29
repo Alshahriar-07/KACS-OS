@@ -12,3 +12,5 @@
 | Package names drift | Medium | Validate pinned repository metadata |
 | Prompt injection | High | Treat external content as untrusted; deterministic policy |
 | UI becomes cluttered | Medium | Information architecture and usability tests |
+| Local AI model binaries accidentally committed | High | `.gitignore` excludes `AI MODELS/`, `ai models/`, `*.gguf`, `*.crdownload`; never stage untracked model files; inspect `git status` before commit |
+| Asset provenance/license or inventory mismatch (10 actual files vs 11 expected) | Medium | Preserve originals byte-for-byte; hashes in asset manifest; resolve OQ-018 and OQ-022 without inventing files |

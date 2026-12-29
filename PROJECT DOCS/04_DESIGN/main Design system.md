@@ -37,13 +37,16 @@ Status is never shown by color alone; pair it with a text label.
 - Window shadow: `0 20px 50px rgba(0,0,0,.45)`
 
 ## Assets
+All original files live under `Assest/` (spelling preserved; ADR-017). See `ASSET_MANIFEST.md` for hashes, dimensions, and validation status.
+
 | File | Use |
 |---|---|
 | `grub-background.jpeg` | GRUB background |
 | `Bootpage.jpeg` | Plymouth splash |
 | `Default.jpeg` | Default wallpaper |
 | `icon.png`, `icon.ico` | Color app icon (on light surfaces) |
-| `mark.png` | White mark on dark surfaces |
+
+The legacy plan listed a `mark.png` (white mark on dark surfaces); that file does not exist in `Assest/`. The reference is corrected here and tracked in OQ-019. `Assest/icon.png` is the only supplied brand mark; no artwork was generated.
 
 ## Components
 **Taskbar (right, narrow liquid glass):** 48px wide, full height, flush to the right edge. App icons centered vertically; tray and clock at the bottom.

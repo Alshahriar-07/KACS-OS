@@ -1,5 +1,7 @@
 # Documentation Rules
 
+> Authority (ADR-019): root context files are canonical; `PROJECT DOCS/` holds detailed specifications; `PLAN/` is a frozen archive. Duplicated context files under `PROJECT DOCS/00_PROJECT_CONTEXT/` are compatibility pointers only.
+
 - Use relative Markdown links and verify them before completion.
 - State whether a claim is confirmed, proposed, or unresolved.
 - Never label planned work as implemented.

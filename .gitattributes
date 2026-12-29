@@ -1,0 +1,23 @@
+# Text files use LF and are normalized on check-in.
+* text=auto eol=lf
+
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+*.txt text eol=lf
+
+# Original binary assets and model artifacts are never line-normalized.
+*.jpeg binary
+*.jpg binary
+*.png binary
+*.ico binary
+*.gguf binary
+*.iso binary
+*.img binary
+
+# Frozen historical archive: mark as documentation for language stats.
+PLAN/** linguist-documentation=true
+"PROJECT DOCS/**" linguist-documentation=true

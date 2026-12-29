@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "asset_root": "Assest",
+  "directory_note": "The on-disk directory is spelled 'Assest' (capital A). Keep this spelling (ADR-017); do not rename it to 'assets' or lowercase 'assest' in active documents.",
+  "expected_baseline_count": 10,
+  "step01_brief_expected_count": 11,
+  "count_discrepancy_note": "The STEP 01 brief expected 11 files; the repository contains 10 (8 JPEG, 1 PNG, 1 ICO). No 11th file was found anywhere in the workspace. Recorded in OPEN_QUESTIONS.md as OQ-022. Do not invent a file.",
+  "missing_documented_references": [
+    "mark.png was referenced by the legacy design system but does not exist in Assest/. The active design spec now marks it as missing and links to OQ-019."
+  ],
+  "assets": [
+    {
+      "path": "Assest/banner.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 285625,
+      "sha256": "824e99af24399764849e082dd8e28031cd83882d5740e11b7ff804292f320c18",
+      "intended_usage": "Repository/documentation banner and README header artwork candidate.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved. Banner text differs from product identity (OQ-019); reuse license unverified (OQ-018)."
+    },
+    {
+      "path": "Assest/Boot/Bootpage.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 194964,
+      "sha256": "957aaa85bb1b3425acd6b244c341d363da46b0234f964510e81cc2b47aaa33ca",
+      "intended_usage": "Boot splash (Plymouth) visual candidate.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; formatting for the target boot pipeline is not implemented."
+    },
+    {
+      "path": "Assest/Boot/grub-background.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 302848,
+      "sha256": "febbf188cb969cd1f46b5ed6029d75b9722b76caf62eca0819108cc8aef084af",
+      "intended_usage": "GRUB2 boot-menu background visual candidate.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; readability/format conversion not yet tested in GRUB."
+    },
+    {
+      "path": "Assest/icon.ico",
+      "format": "ICO",
+      "width": 32,
+      "height": 32,
+      "size_bytes": 4286,
+      "sha256": "e201a09ef53c79f66c862296ffcefc947c4bfbfa731690f92f6a0976fc1fd275",
+      "intended_usage": "Application/desktop icon candidate (Windows ICO container, single 32x32 image).",
+      "validation_status": "Validated: present, decodes as ICO with one 32x32, 32-bpp image, size and SHA-256 match the STEP 01 baseline. Original preserved; not yet validated at other icon sizes."
+    },
+    {
+      "path": "Assest/icon.png",
+      "format": "PNG",
+      "width": 1024,
+      "height": 1024,
+      "size_bytes": 1121410,
+      "sha256": "e8b9144f7659fa1a2c69db364fdc5ac46f26e40fd38139fa89506b621d11dbb7",
+      "intended_usage": "Primary brand/app icon source candidate (1024x1024).",
+      "validation_status": "Validated: present, decodes as PNG 1024x1024, size and SHA-256 match the STEP 01 baseline. Original preserved; derived sizes require a separate approved change."
+    },
+    {
+      "path": "Assest/Wallpaper/01.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 477732,
+      "sha256": "99b98844b9082a2e566cf53ad60dd56babc2bd8aa0623448da796e883044b4e7",
+      "intended_usage": "Alternate desktop wallpaper candidate 01.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; desktop integration not implemented."
+    },
+    {
+      "path": "Assest/Wallpaper/02.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 398821,
+      "sha256": "4dac84691074c726220ae7942b6c353d1983fea545e28ca62b4419f0337461c6",
+      "intended_usage": "Alternate desktop wallpaper candidate 02.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; desktop integration not implemented."
+    },
+    {
+      "path": "Assest/Wallpaper/03.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 459291,
+      "sha256": "c84285e68ead0406907430e4930ae7003f0a7e950d925b484f98f1b6cc642be9",
+      "intended_usage": "Alternate desktop wallpaper candidate 03.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; desktop integration not implemented."
+    },
+    {
+      "path": "Assest/Wallpaper/04.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 489843,
+      "sha256": "03f9dc3a735931a34df657831126157f20736b880b185a30669af2f9ac7586d4",
+      "intended_usage": "Alternate desktop wallpaper candidate 04.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; desktop integration not implemented."
+    },
+    {
+      "path": "Assest/Wallpaper/Default.jpeg",
+      "format": "JPEG",
+      "width": 1344,
+      "height": 756,
+      "size_bytes": 225243,
+      "sha256": "8c959fd022f80bba24beabcfcf5d4946d0636d1c4191e1364383ffa3b83a9363",
+      "intended_usage": "Default desktop wallpaper candidate.",
+      "validation_status": "Validated: present, decodes as JPEG 1344x756, size and SHA-256 match the STEP 01 baseline. Original preserved; desktop integration not implemented."
+    }
+  ]
+}

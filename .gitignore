@@ -1,0 +1,58 @@
+# KACS OS repository ignore rules
+# Never commit model weights, secrets, OS images, or local tool state.
+
+# Local AI model artifacts (weights and partial downloads)
+# Both spellings are listed because Windows is case-insensitive but Git is not.
+ai models/
+AI MODELS/
+*.gguf
+*.crdownload
+*.part
+
+# OS images, disk images, and temporary archives
+*.iso
+*.img
+*.wim
+*.vmdk
+*.vdi
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Secrets, credentials, and environment files
+.env
+.env.*
+*.pem
+*.key
+*.pub
+*.pfx
+*.p12
+secrets/
+credentials/
+
+# Local tooling and personal workspace state
+.freebuff/
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generic build outputs
+node_modules/
+dist/
+build/
+target/
+# Added By Author
+PLAN/
