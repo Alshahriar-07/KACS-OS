@@ -1,5 +1,9 @@
 # Installer and Dual-Boot
 
-Debian Installer and Calamares are candidates; select only after a working prototype with the chosen image.
+Installer selection, partition preview, confirmation, and dual-boot safety remain unresolved planning work (OQ-002, ADR-003, ADR-004).
 
-Requirements: show exact disk and partition changes; no destructive defaults; require explicit final confirmation; abort on ambiguous disk identity, mounted/dirty/unsupported volumes, or filesystem errors. Never silently format, resize, repartition, overwrite an OS, or alter EFI entries. Test only on disposable disks/VMs before real-world use.
+## STEP 02 status
+
+- **Not implemented:** no installer, installer menu entry, partition editor, or dual-boot handling exists in the STEP 02 prototype.
+- The build wrapper explicitly disables the upstream Debian Installer stage (`--debian-installer none`) and the KACS boot menus contain no installer entry, so the ISO cannot silently start or imply an install workflow.
+- **Planned:** evaluate installer options and a disposable-disk safety matrix in a later step; do not claim installation or existing-OS protection from this prototype.
