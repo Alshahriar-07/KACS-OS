@@ -165,9 +165,11 @@ class RepositoryIntegrityTests(unittest.TestCase):
                 self.assertIn(pattern, text)
 
     def test_no_unimplemented_application_modules_created(self) -> None:
-        # STEP 02 legitimately creates os/ (Kali Live Build configuration) and
-        # boot/ (GRUB, Plymouth, Syslinux configuration) with real files.
-        for implemented_dir in ("os", "boot"):
+        # STEP 02 creates os/ (Kali Live Build configuration) and boot/ (GRUB,
+        # Plymouth, Syslinux configuration). STEP 03 adds storage/ (KACS
+        # storage management subsystem). STEP 04 adds installer/ (graphical
+        # installer backend, GTK wizard and ISO integration).
+        for implemented_dir in ("os", "boot", "storage", "installer"):
             with self.subTest(directory=implemented_dir):
                 path = ROOT / implemented_dir
                 self.assertTrue(path.is_dir(), f"missing implemented directory: {implemented_dir}")
@@ -180,7 +182,6 @@ class RepositoryIntegrityTests(unittest.TestCase):
             "workspace",
             "apps",
             "catalog",
-            "storage",
             "release",
         ):
             with self.subTest(directory=fake_dir):

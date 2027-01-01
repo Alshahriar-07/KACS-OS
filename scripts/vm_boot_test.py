@@ -342,7 +342,7 @@ def sudo_command(serial: SerialConsole, command: str, wait_after: float = 0.0) -
 
 DIAGNOSTIC_COMMANDS = [
     "echo KACS_HOSTNAME=$(hostname)",
-    "echo KACS_USER=$(id -un) UID=$(id -u)",
+    "echo KACS_USER=$(id -un) UID=$(id -u) TTY=$(tty)",
     "echo KACS_KERNEL=$(uname -r)",
     "echo KACS_CMDLINE=$(cat /proc/cmdline)",
     "echo KACS_PID1=$(ps -p 1 -o comm=)",
@@ -356,7 +356,9 @@ DIAGNOSTIC_COMMANDS = [
     "echo KACS_BLOCK_DEVICES=$(lsblk -dn -o NAME,TYPE,FSTYPE,LABEL 2>/dev/null | tr '\\n' '|')",
     "echo KACS_LINK=$(ip -br link 2>/dev/null | tr '\\n' '|')",
     "echo KACS_ADDR=$(ip -br addr 2>/dev/null | tr '\\n' '|')",
+    "echo KACS_NM_ACTIVE=$(systemctl is-active NetworkManager 2>&1)",
     "echo KACS_NM=$(nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device 2>/dev/null | tr '\\n' '|')",
+    "echo KACS_ROUTE=$(ip route 2>/dev/null | tr '\\n' '|')",
     "echo KACS_DNS=$(resolvectl status 2>/dev/null | grep -m1 'DNS Servers:' | sed 's/^[[:space:]]*//')",
     "echo KACS_PLYMOUTH_THEME=$(grep -E '^Theme=' /etc/plymouth/plymouthd.conf 2>/dev/null)",
     "echo KACS_PLYMOUTH_FILE=$(test -f /usr/share/plymouth/themes/kacs/bootpage.png && echo yes || echo no)",

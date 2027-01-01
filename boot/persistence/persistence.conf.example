@@ -1,0 +1,13 @@
+# KACS OS selective live persistence configuration (STEP 03 template).
+# This file is a boot-image template; it has NOT been validated by an ISO boot test.
+#
+# Target: a partition labelled "persistence" with an ext4 filesystem (plain or
+# unlocked LUKS). Install this file as /persistence.conf on that partition.
+# Large/expandable data (Applications, Models, Projects, Cache, Downloads) is
+# stored on internal storage via the KACS Workspace, not on USB persistence.
+/home union
+/etc/NetworkManager/system-connections union
+/etc/openvpn union
+/etc/wireguard union
+/etc/ssh union
+/etc/kacs union

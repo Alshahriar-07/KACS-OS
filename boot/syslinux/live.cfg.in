@@ -5,6 +5,12 @@ label kacs-live
   initrd @INITRD@
   append @APPEND_LIVE@ console=tty0 console=ttyS0,115200
 
+label kacs-install
+  menu label ^Install KACS OS (graphical installer)
+  linux @LINUX@
+  initrd @INITRD@
+  append @APPEND_LIVE@ kacs.installer=1 console=tty0 console=ttyS0,115200
+
 label kacs-live-failsafe
   menu label KACS OS Live (failsafe / diagnostic mode)
   linux @LINUX@

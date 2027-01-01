@@ -51,7 +51,7 @@ CANONICAL_DUPLICATE_NAMES = (
 )
 
 PRODUCT_ADRS = tuple(f"ADR-{n:03d}" for n in range(1, 17))
-GOVERNANCE_ADRS = tuple(f"ADR-{n:03d}" for n in range(17, 21))
+GOVERNANCE_ADRS = tuple(f"ADR-{n:03d}" for n in range(17, 22))
 ALL_ADRS = PRODUCT_ADRS + GOVERNANCE_ADRS
 ALL_ADR_SET = set(ALL_ADRS)
 
@@ -469,7 +469,7 @@ def check_adr_consistency(repo: Path):
             token = match.group(0)
             if token not in ALL_ADR_SET:
                 errors.append(f"{_rel(path, repo)}: unknown ADR reference {token}")
-    notes.append("ADR references in active documents resolve to ADR-001..ADR-020")
+    notes.append("ADR references in active documents resolve to ADR-001..ADR-021")
     return errors, warnings, notes
 
 

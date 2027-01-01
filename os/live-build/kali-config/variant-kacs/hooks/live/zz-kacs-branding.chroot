@@ -10,15 +10,68 @@ test -f /usr/share/kacs/assets/bootpage.jpeg
 test -f /usr/share/kacs/assets/icon.png
 test -f /usr/share/icons/hicolor/1024x1024/apps/kacs.png
 
-# Record the live prototype identity and explicit limitations.
+# Confirm the Kali XFCE desktop foundation and its display manager reached the
+# chroot (the desktop is intentionally unbranded in this stage).
+test -f /usr/bin/startxfce4
+test -f /usr/bin/xfce4-session
+test -f /usr/bin/xfwm4
+test -f /usr/bin/xfce4-panel
+test -f /usr/bin/thunar
+test -f /usr/bin/qterminal
+test -f /usr/sbin/lightdm
+test -f /etc/lightdm/lightdm.conf
+test -f /usr/share/xsessions/xfce.desktop
+
+# kali-themes owns /etc/plymouth/plymouthd.conf through a dpkg diversion and
+# postinst; restore the KACS theme explicitly so the existing boot branding is
+# preserved on the XFCE image.
+cat > /etc/plymouth/plymouthd.conf <<'EOF'
+[Daemon]
+Theme=kacs
+ShowDelay=0
+EOF
+grep -q '^Theme=kacs$' /etc/plymouth/plymouthd.conf
+
+# STEP 04: verify the installer backend, launchers, installed-system GRUB theme
+# and the systemd unit that starts the installer only for kacs.installer=1.
+test -f /usr/lib/python3/dist-packages/kacs_installer/__init__.py
+test -f /usr/lib/python3/dist-packages/kacs_installer/ui/app.py
+test -f /usr/lib/python3/dist-packages/kacs_installer/planning.py
+test -f /usr/local/bin/kacs-installer
+test -f /usr/local/bin/kacs-installer-gui
+test -f /usr/local/bin/kacs-installer-autostart
+test -f /etc/systemd/system/kacs-installer.service
+test -f /usr/share/kacs/grub/theme.txt
+test -f /usr/share/kacs/grub/grub-background.jpeg
+chmod 0755 /usr/local/bin/kacs-installer /usr/local/bin/kacs-installer-gui /usr/local/bin/kacs-installer-autostart
+
+# Make the GUI start only when the boot menu's Install entry is chosen.
+# The unit has ConditionKernelCommandLine=kacs.installer=1, so enabling it does
+# not affect the default live session.
+systemctl enable kacs-installer.service >/dev/null 2>&1 || true
+
+# Compile-check the installer modules inside the chroot so a syntax error can
+# never ship silently in the ISO.
+python3 -m compileall -q /usr/lib/python3/dist-packages/kacs_installer
+
+# Enable the graphical login manager for the default live boot. The drop-in
+# under lightdm.service.d prevents LightDM from starting when the Install entry
+# passes kacs.installer=1.
+systemctl enable lightdm.service >/dev/null 2>&1 || true
+if [ ! -e /etc/systemd/system/display-manager.service ] && [ -e /usr/lib/systemd/system/lightdm.service ]; then
+  ln -sf /usr/lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
+fi
+
+# Record the live build identity and explicit limitations.
 cat > /etc/kacs-release <<'EOF'
 KACS_OS_NAME="KACS OS"
 KACS_OS_BASE="Kali Linux 2026.4 (kali-last-snapshot)"
-KACS_OS_STEP="STEP 02 live prototype"
-KACS_OS_LIMITATIONS="No persistence, installer, desktop, AI runtime, or model artifacts"
+KACS_OS_STEP="STEP 04 live installer + XFCE desktop foundation"
+KACS_OS_DESKTOP="Kali XFCE (unbranded foundation)"
+KACS_OS_LIMITATIONS="Secure Boot unsupported; physical hardware not validated; no automatic partition resizing; no KACS desktop rebranding; no AI runtime"
 EOF
 
-# Keep NetworkManager enabled for live network detection.
+# Keep NetworkManager enabled for live network detection and the XFCE panel.
 systemctl enable NetworkManager.service >/dev/null 2>&1 || true
 
 # Rebuild initramfs so the custom Plymouth theme is available during early boot.

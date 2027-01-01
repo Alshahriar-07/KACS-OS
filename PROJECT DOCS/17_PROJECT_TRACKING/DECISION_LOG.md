@@ -166,6 +166,14 @@ Format: each ADR records the decision, status, context/reason, consequences, and
 - **Consequences:** STEP 01 creates only `scripts/` and `tests/` because they have real content. Later steps create their domain directory when implementation begins and update the structure document in the same change. No hundreds of empty directories or placeholder code.
 - **Validation:** Repository structure review at each step and `scripts/validate_repo.py` baseline checks.
 
+## ADR-021 — Custom KACS installer backend with GTK3 wizard
+
+- **Decision:** The KACS installer prototype is a custom modular Python backend (`installer/kacs_installer/`) with a GTK3 wizard, integrated into the existing Kali live-build ISO and started from a dedicated boot-menu entry (`kacs.installer=1` → `kacs-installer.service`), rather than Calamares or Debian Installer.
+- **Status:** Accepted — STEP 04 prototype (2026-12-30). Resolves the technology/integration question of OQ-002 for the prototype; physical-hardware validation, real Windows/Linux dual-boot validation, release packaging, and code ownership review remain open.
+- **Context:** Kali Live Build produces live images, while KACS needs a safe install path inside the same image (ADR-003, ADR-004). A custom backend keeps discovery, planning, partitioning, base extraction, system configuration, bootloader setup, and verification in separately testable modules with a single authorization boundary, and can be exercised headless or through the wizard.
+- **Consequences:** KACS owns the installer code and its test matrix; the live ISO includes a minimal Xorg/GTK3 stack, GRUB/GRUB-EFI/GRUB-PC, os-prober, efibootmgr, squashfs-tools, mtools, and rsync. Installation modes are Erase Disk, Manual Partitioning, Dual Boot (unallocated space only, existing ESP reused), and Install to USB; destructive actions require a plan-digest-bound confirmation phrase. Secure Boot (OQ-004) remains unsupported. Limitations: no partition resizing, no LUKS/LVM/btrfs/ZFS/RAID, squashfs/rsync base only, physical firmware/hardware unverified.
+- **Validation:** Host unit tests (`tests/test_installer_*.py`), Linux loop-device integration test (`scripts/installer_loop_test.py`), GTK `--self-test`/fixture walkthrough, ISO build with package-manifest/contents checks, and QEMU/OVMF virtual-machine runs (`scripts/installer_vm_test.py`); results recorded in `CHANGELOG.md` and `PROJECT DOCS/02_OS_CORE/INSTALLER_AND_DUAL_BOOT.md` / `ISO_BUILD.md`.
+
 ---
 
 ## Legacy ADR numbering migration (STEP 01, 2026-12-29)
@@ -187,4 +195,4 @@ Mapping from legacy references:
 | Legacy register ADR-008 — Preserve `assest/` | ADR-017 |
 | Legacy register ADR-009 — 32 GB USB sizing issue | ADR-018 |
 
-Frozen `PLAN/` documents retain their legacy numbers; they are historical. Any future ADR must use the next unused number after ADR-020 and must not reuse or renumber an existing ADR.
+Frozen `PLAN/` documents retain their legacy numbers; they are historical. Any future ADR must use the next unused number after ADR-021 and must not reuse or renumber an existing ADR.

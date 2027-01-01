@@ -1,0 +1,29 @@
+# KACS OS STEP 04 graphical installer and installed-system boot requirements.
+# Includes a minimal X11/GTK3 stack for the 13-step installer wizard and the
+# tools required to partition, format, install and configure GRUB for UEFI/BIOS.
+xserver-xorg-core
+xserver-xorg-legacy
+xserver-xorg-video-vesa
+xserver-xorg-video-fbdev
+xserver-xorg-video-intel
+xserver-xorg-input-libinput
+xinit
+xauth
+x11-xserver-utils
+python3-gi
+python3-gi-cairo
+gir1.2-gtk-3.0
+gir1.2-pango-1.0
+dbus-x11
+fonts-dejavu-core
+fonts-ibm-plex
+rsync
+squashfs-tools
+grub-common
+grub2-common
+grub-efi-amd64-bin
+grub-pc-bin
+os-prober
+efibootmgr
+mtools
+passwd

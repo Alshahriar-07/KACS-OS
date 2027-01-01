@@ -2,7 +2,7 @@
 
 > Canonical project context. Read this before making any project change.
 >
-> Authority: repository root canonical context (ADR-019) · Last integrated: 2026-12-29 (STEP 01) · Status: planning baseline, not implementation evidence.
+> Authority: repository root canonical context (ADR-019) · Last integrated: 2026-12-31 (STEP 04 + XFCE desktop foundation) · Status: engineering baseline with STEP 02 boot configs, STEP 03 storage subsystem, STEP 04 installer prototype and Kali XFCE desktop foundation; see PROJECT_STATUS.md for executed evidence and limits.
 
 ## 1. Identity
 
@@ -38,6 +38,7 @@ The summary table is canonical for quick reading; full records, consequences, an
 | ADR-018 | The proposed 20 GB OS + 8 GB persistence layout on a nominal 32 GB USB is not approved. |
 | ADR-019 | Root project-context documents are canonical; `PROJECT DOCS/` holds detailed specifications; `PLAN/` is a frozen historical archive. |
 | ADR-020 | The target repository structure separates engineering domains and creates directories only when they receive real content. |
+| ADR-021 | The installer prototype is a custom modular Python backend with a GTK3 wizard, integrated into the live-build ISO via a `kacs.installer=1` boot entry (not Calamares/Debian Installer). |
 
 The full register is [IMPORTANT_DECISIONS.md](IMPORTANT_DECISIONS.md). Decisions may only change through a dated ADR update in the Decision Log and a corresponding update here.
 
@@ -62,9 +63,13 @@ The planned surfaces are desktop and panel/dock, launcher, window/session lifecy
 
 Encrypted persistence (LUKS2 + ext4) is a candidate design, not yet an approved final configuration. The exact persistence scope, unlock/recovery process, size limits, and failure behavior remain open (OQ-003).
 
+**STEP 03 status:** storage detection/policy code in `storage/kacs_storage/` implements reporting of temporary/persistent/installed modes, selective persistence path validation (`persistence.conf` with `/home`, NetworkManager, OpenVPN, WireGuard, SSH, `/etc/kacs`), `crypto_LUKS` locked detection, and fail-safe fallback to temporary mode. Actual live/encrypted/reboot boot tests were **not executed** because no ISO was built in STEP 03 (explicit instruction) and no VM boot test was run.
+
+**STEP 04 + XFCE status (2026-12-31):** the `2026.4-step04-xfce` ISO adds the unbranded Kali XFCE desktop foundation and was boot-tested in QEMU/KVM UEFI (desktop, applications, network controls, settings, notifications, LightDM logout/re-login verified). Persistence boot integration remains unwired/unverified; the combined Install entry was not re-tested in the desktop run.
+
 ## 5. Architecture — candidates and trust boundaries
 
-The technology list below is a **candidate direction requiring prototypes**. None of it is implemented. Architecture validation evidence and risks are in [ARCHITECTURE_VALIDATION.md](<PROJECT DOCS/01_ARCHITECTURE/ARCHITECTURE_VALIDATION.md>).
+The technology list below is a **candidate direction requiring prototypes** unless noted otherwise. Architecture validation evidence and risks are in [ARCHITECTURE_VALIDATION.md](<PROJECT DOCS/01_ARCHITECTURE/ARCHITECTURE_VALIDATION.md>).
 
 | Layer | Candidate technology | Current disposition |
 |---|---|---|
@@ -74,7 +79,7 @@ The technology list below is a **candidate direction requiring prototypes**. Non
 | Init/services | systemd, initramfs-tools | Candidate |
 | Live filesystem | SquashFS read-only base + OverlayFS writable layer | Candidate |
 | Persistence | ext4 partition, optionally inside LUKS2 | Candidate; semantics/encryption open |
-| Desktop session | XFCE as base, integrated incremental KACS shell | Candidate; integration approach open |
+| Desktop session | XFCE as base, integrated incremental KACS shell | Kali XFCE foundation implemented and VM-tested in `2026.4-step04-xfce`; KACS visual rebranding/custom shell integration open (OQ-006) |
 | Desktop shell UI | Tauri 2 + React + TypeScript + Vite + Rust | Candidate; not a complete desktop on its own |
 | Privileged boundary | Restricted Rust system controller over authenticated local IPC, with OS authorization (D-Bus/Polkit/capabilities/sandboxing as appropriate) | Candidate; API/IPC open |
 | Agent runtime | Python 3, asyncio, FastAPI, Pydantic | Candidate; unprivileged |
@@ -82,7 +87,7 @@ The technology list below is a **candidate direction requiring prototypes**. Non
 | Inference | llama.cpp-compatible runtime after exact artifact compatibility tests | Candidate; version-sensitive |
 | Browser automation | Playwright with an isolated, agent-owned profile | Candidate; never reuse personal browser state |
 | Packaging/catalog | Curated package catalog with preinstalled and optional Kali packages | Confirmed distribution model; package selection open |
-| Installer | Debian Installer or Calamares, selected only after prototype | Unresolved (OQ-002) |
+| Installer | Custom modular Python backend + GTK3 wizard with `kacs.installer=1` boot entry (ADR-021) | Prototype implemented and included in STEP 04 / XFCE ISO; combined Entry re-test and physical validation open |
 
 ### 5.1 Logical layers
 
@@ -101,7 +106,7 @@ The technology list below is a **candidate direction requiring prototypes**. Non
 - **User approval is explicit for high-impact actions.** An approval is bound to the exact action being approved, not to a broad standing privilege.
 - **Desktop UI is not a security boundary.** Compromising a webview must not imply host privilege.
 - **External content is untrusted.** Web pages, documents, tool output, and model responses cannot override system policy.
-- **Host storage is isolated.** Host partitions are read-only by default; optional writes are confined to an approved `KACS/` directory after filesystem-state validation.
+- **Host storage is isolated.** Host partitions are read-only by default; optional writes are confined to an approved `KACS/` directory after filesystem-state validation. STEP 03 enforces this in the storage API (`storage/kacs_storage/host_access.py`, `fs_safety.py`): default USB Only Mode, explicit `safe_read`/`workspace` permissions, `ENABLE KACS WORKSPACE` phrase, NTFS hibernation/dirty/unknown fail-closed logic, and workspace path/symlink checks. Kernel-level write confinement remains unproven (OQ-007).
 
 ### 5.3 AI runtime and agent cycle
 
@@ -160,27 +165,27 @@ Scope changes must be versioned and auditable. Evidence records should include t
 5. Package/browser/inference caches (disposable, bounded).
 6. Projects, evidence, reports, and audit logs.
 
-### 6.2 Optional host workspace
+### 6.2 Optional host workspace (STEP 03 implemented layout)
 
 ```text
 KACS/
-├── apps/{installed,app-data}/
-├── cache/{package-cache,browser-cache,temporary}/
-├── ai/{models/{lite,pro},inference-cache}/
-├── development/{python,node,rust}/
-├── projects/
-├── evidence/
-├── downloads/
-└── logs/
+├── Applications/
+├── Models/
+├── Projects/
+├── Cache/
+├── Downloads/
+└── UserData/
 ```
 
-Rules: never create without user consent; read-only host access by default; validate filesystem state before enabling writes; keep hibernated/dirty/inconsistent Windows volumes read-only; confine writes to the approved `KACS/` directory; reject path traversal and symlink/reparse-point escapes; never touch host EFI, bootloader, OS directories, or unrelated personal folders. If the workspace is unavailable, use USB persistence or a temporary session.
+STEP 03 uses this capitalized layout (`storage/kacs_storage/host_access.py`), superseding the earlier nested planning sketch. Expandable data (applications, models, cache, projects, downloads) belongs on internal/installed storage via the workspace; only critical configurations belong on USB persistence.
 
-**Technical risk:** read-only default plus selective write access is not a simple mount flag. A single filesystem mount is normally read-only or read-write as a unit. The confinement mechanism (for example a narrowly scoped mount namespace/service exposing only the approved directory) must be designed and proven before any host-write feature is implemented (OQ-007).
+Rules enforced by the STEP 03 storage API: default USB Only Mode (host partitions not mounted); read-only host mounts by default (`ro,nosuid,nodev,noexec`); explicit `safe_read` or `workspace` permission (workspace requires `--confirm` plus exact phrase `ENABLE KACS WORKSPACE`); validate filesystem state before enabling writes; keep hibernated/dirty/inconsistent Windows volumes read-only (fail-closed when `ntfsinfo` is missing); never create directories silently (separate confirmed `workspace-create`, mount points must already exist); confine workspace paths to `<mount>/KACS/` and reject path traversal, absolute paths and symlink escapes; never touch host EFI, bootloader, OS directories, or unrelated personal folders. If the workspace is unavailable, use read-only access, USB persistence for critical config, or a temporary session.
+
+**Technical risk (still open, OQ-007):** API-level path checks are not a kernel security boundary. Read-only default plus selective write access is not a simple mount flag; the confinement mechanism (for example a narrowly scoped mount namespace/service exposing only the approved directory) must be designed and proven before host-write confinement is claimed at OS level. Live-medium, host-read-only, workspace and NTFS logic are verified only by fake-runner host unit tests in STEP 03.
 
 ### 6.3 USB sizing warning
 
-The earlier proposal of 20 GB OS + 8 GB persistence on a nominal 32 GB USB is **not approved** (ADR-018). It leaves insufficient room for partition metadata, EFI/boot areas, filesystem overhead, both model artifacts, growth, and the desired free space. Final sizing must use measured image/model/update sizes; a 64 GB USB is a candidate only.
+The earlier proposal of 20 GB OS + 8 GB persistence on a nominal 32 GB USB is **not approved** (ADR-018). It leaves insufficient room for partition metadata, EFI/boot areas, filesystem overhead, both model artifacts, growth, and the desired free space. Final sizing must use measured image/model/update sizes; a 64 GB USB is a candidate only. STEP 03 implements configurable capacity validation (`storage/kacs_storage/config.py`, `capacity-check` CLI): the 20 GB + 8 GB default requires ~39.6 GB including reserve/overhead and is rejected on 32 GB; 64 GB passes. No partitioning or formatting is performed in STEP 03 (reserved for STEP 04 installer).
 
 ## 7. Existing assets
 
@@ -202,7 +207,7 @@ Assest/
 └── icon.png
 ```
 
-All ten existing files were present and decoded successfully during STEP 01. Sizes, dimensions, SHA-256 hashes, intended usage, and validation status are recorded in [ASSET_MANIFEST.md](<PROJECT DOCS/04_DESIGN/ASSET_MANIFEST.md>). Do not overwrite, rename, recolor, crop, or replace these originals; derived boot/theme variants must be new files after approval.
+All ten existing files were present and decoded successfully during STEP 01. Sizes, dimensions, SHA-256 hashes, intended usage, and validation status are recorded in [ASSET_MANIFEST.md](<PROJECT DOCS/04_DESIGN/ASSET_MANIFEST.md>). Do not overwrite, rename, recolor, crop, or replace these originals; derived boot/theme variants must be new files after approval. The XFCE build copies the original wallpapers byte-for-byte to `/usr/share/kacs/assets/wallpapers/` for later rebranding without applying them; asset hashes remain unchanged.
 
 The STEP 01 brief expected eleven files; only ten exist (8 JPEG, 1 PNG, 1 ICO). No eleventh file was found anywhere in the workspace. This discrepancy is recorded as OQ-022; no file was invented.
 
@@ -217,7 +222,7 @@ Known asset documentation issues: `main Design system.md` referenced a `mark.png
 - Requirements traceability: [TRACE.md](TRACE.md).
 - Risks: [RISK_REGISTER.md](<PROJECT DOCS/17_PROJECT_TRACKING/RISK_REGISTER.md>).
 
-STEP 01 added no product implementation. The only executable code is repository validation (`scripts/validate_repo.py`) and its tests.
+STEP 01 established validation tooling and tests. STEP 02 added Kali Live Build/boot configuration (`os/`, `boot/grub`, `boot/plymouth`, `boot/syslinux`) and a prototype ISO in ignored `build/output/`; its VM boot test is not recorded. STEP 03 added the Python standard-library storage subsystem (`storage/kacs_storage/`), persistence templates (`boot/persistence/`), terminal/CLI storage interface, and host unit tests (`tests/storage_step03/`, 42 tests: 41 passed, 1 skipped on Windows symlink privilege). STEP 04 added the installer prototype (`installer/kacs_installer/`) and boot entry; the latest `2026.4-step04-xfce` ISO adds the unbranded Kali XFCE desktop foundation and was boot-tested in QEMU/KVM UEFI. Storage code is not yet installed into the ISO; services/controller, custom KACS shell/rebranding, AI runtime and model artifacts remain absent.
 
 ## 9. Documentation authority and conflict handling
 

@@ -27,7 +27,7 @@ terminal-border: "0"
   align = "center"
   color = "#9fb0bc"
   font = "Sans 10"
-  text = "STEP 02 live prototype — temporary session, no persistence yet"
+  text = "STEP 04 installer + dual boot - live session or install to disk"
 }
 
 + boot_menu {

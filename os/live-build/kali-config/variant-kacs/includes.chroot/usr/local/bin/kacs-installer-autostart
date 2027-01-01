@@ -1,0 +1,11 @@
+#!/bin/sh
+# Start the KACS OS graphical installer on VT1 from the boot-menu "Install"
+# entry (kernel command line contains kacs.installer=1).  Runs as root inside
+# the live session; nothing is modified on any disk until the user types the
+# exact confirmation phrase on the Summary page.
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+# Give udev and NetworkManager a moment to settle before discovery.
+udevadm settle --timeout=15 >/dev/null 2>&1 || true
+exec xinit /usr/local/bin/kacs-installer-gui --fullscreen -- :0 vt1 -nolisten tcp -keeptty

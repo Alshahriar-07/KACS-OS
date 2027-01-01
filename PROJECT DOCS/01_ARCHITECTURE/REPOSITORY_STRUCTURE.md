@@ -1,8 +1,8 @@
 # Repository Structure
 
-> Status: **target structure accepted for planning** (ADR-020, 2026-12-29; current tree updated after STEP 02). STEP 01 created `scripts/` and `tests/`; STEP 02 created `os/` and `boot/` with real files for the Kali Live Build foundation and boot configuration. No placeholder/empty directory farm is committed.
+> Status: **target structure accepted for planning** (ADR-020, 2026-12-29; current tree updated after STEP 04). STEP 01 created `scripts/` and `tests/`; STEP 02 created `os/` and `boot/` with real files for the Kali Live Build foundation and boot configuration; STEP 03 created `storage/` with the USB/storage management subsystem and `boot/persistence/` templates; STEP 04 created `installer/kacs_installer/` (custom backend + GTK3 wizard, ADR-021) and integrated it into the live ISO. No placeholder/empty directory farm is committed.
 
-## 1. Current repository (after STEP 02)
+## 1. Current repository (after STEP 04)
 
 ```text
 /
@@ -28,25 +28,48 @@
 ├── PLAN/                           # frozen pre-STEP-01 historical archive
 ├── boot/
 │   ├── grub/                       # KACS GRUB config, theme and fallback theme (UEFI live menu)
+│   ├── persistence/                # STEP 03 persistence.conf template and notes (not ISO-boot-tested)
 │   ├── plymouth/                   # KACS Plymouth theme (static Bootpage-derived splash)
 │   └── syslinux/                   # KACS BIOS Syslinux menu and live/failsafe entries
+├── installer/
+│   ├── README.md                   # installer architecture, CLI usage, safety model, tests, limitations
+│   └── kacs_installer/             # STEP 04 custom installer backend + GTK3 wizard (ADR-021)
+│       ├── discovery.py, planning.py, partitioner.py, mount.py, base_install.py,
+│       ├── system_config.py, bootloader.py, verify.py, engine.py, model.py,
+│       ├── validation.py, command_runner.py, install_log.py, errors.py, cli.py
+│       └── ui/                     # state.py (GTK-free wizard state) and app.py (GTK3 13-step wizard)
+├── storage/
+│   ├── __init__.py
+│   └── kacs_storage/               # STEP 03 storage library/CLI: models, safety, detection, persistence,
+│                                   # fs_safety, host_access, operations, installer_readiness, service, ui, cli
 ├── os/
 │   └── live-build/
 │       ├── build-kacs.sh           # pinned upstream + overlay + build + provenance wrapper
 │       └── kali-config/
-│           └── variant-kacs/       # package lists, chroot hook, includes, live-config/issue
+│           └── variant-kacs/       # package lists (incl. kacs-installer), chroot hook, includes (installer
+│                                   # launchers/systemd unit/Xwrapper/issue), live-config
 ├── scripts/
 │   ├── validate_repo.py            # repository/document/asset integrity validation
-│   └── vm_boot_test.py             # QEMU/KVM UEFI/BIOS ISO boot-test harness
+│   ├── vm_boot_test.py             # QEMU/KVM UEFI/BIOS ISO boot-test harness
+│   ├── installer_loop_test.py      # STEP 04 Linux loop-device installer integration test
+│   └── installer_vm_test.py        # STEP 04 QEMU/OVMF installer VM test harness
 └── tests/
     ├── fixtures/
     │   └── asset_manifest.json
+    ├── kacs_test_helpers.py        # shared installer test helpers
+    ├── storage_step03/             # STEP 03 fake-runner unit tests (detection/modes, host/workspace/safety/CLI)
+    │   ├── support.py
+    │   ├── test_detection_and_modes.py
+    │   └── test_host_workspace_safety.py
+    ├── test_installer_backend.py
+    ├── test_installer_model_planning.py
+    ├── test_installer_ui_state.py
     └── test_repository_integrity.py
 ```
 
-Ignored `build/` (never committed) holds the isolated WSL2 Kali disk, downloaded official Kali WSL rootfs, build work/output directory, generated ISO, logs, checksums, package manifest, and VM test evidence. `build/output/` contains the STEP 02 prototype ISO and its provenance.
+Ignored `build/` (never committed) holds the isolated WSL2 Kali disk, downloaded official Kali WSL rootfs, build work/output directory, generated ISO, logs, checksums, package manifest, and VM test evidence. `build/output/` contains the STEP 02 and STEP 04 prototype ISOs, their provenance, and STEP 04 VM evidence; STEP 03 built no ISO.
 
-No desktop shell, application services, AI runtime, installer, persistence layer, or product test suite exists yet. Local AI model binaries under `AI MODELS/` are present only as untracked, git-ignored workspace files; they are not part of the repository or the ISO.
+No desktop shell, system services, AI runtime, or installed persistence boot layer exists yet. STEP 03 provides a standard-library storage library/CLI that operates on demand (no daemon); it is not yet installed into the ISO. STEP 04 ships the custom installer on the live ISO and an Install menu entry. Local AI model binaries under `AI MODELS/` are present only as untracked, git-ignored workspace files; they are not part of the repository or the ISO.
 
 ## 2. Target repository structure
 
@@ -76,6 +99,7 @@ Each top-level domain has one owner and one responsibility. A domain may be spli
 ├── workspace/                       # Security research workspace: projects, scope, evidence, findings, reports
 ├── apps/                            # Default/optional application integration and packaging metadata
 ├── catalog/                         # Validated Kali tool/package catalog data, schemas, manifests
+├── installer/                       # Installer backend + wizard (STEP 04): discovery, planning, partitioning, base install, bootloader
 ├── storage/                         # Host-workspace contracts, storage helpers, mount/confinement implementation
 ├── release/                         # Release configuration: manifests, checksums, signing, SBOM inputs, image metadata
 ├── Assest/                          # Existing original assets (spelling preserved; no silent rename)
@@ -104,6 +128,7 @@ Each top-level domain has one owner and one responsibility. A domain may be spli
 | `workspace/` | Local APIs/storage contracts, agent events | Privileged system modification |
 | `apps/` | Packaging resources/catalog metadata | Duplicated KACS core implementations |
 | `catalog/` | Pinned repository metadata tooling | Install execution without Package Center authorization |
+| `installer/` | Linux storage/GRUB tools via subprocess, `Assest/` originals (read-only) | Unrelated runtime services; hidden destructive defaults; host-disk operations outside explicit user confirmation |
 | `storage/` | Services/controller interfaces | Writes outside the approved `KACS/` workspace |
 | `release/` | Build outputs/hashes/signing tools provided by release environment | Secrets, private keys, or model weights in Git |
 
@@ -125,4 +150,4 @@ A new directory is created only when:
 2. At least one real file (not just `.gitkeep`) lands in it.
 3. Its dependency boundary and tests (if code) are clear.
 
-Update this document in the same change set when a domain first appears or its boundary changes. STEP 02 is the first change set to create `os/` and `boot/`; `desktop/`, `services/`, `ai/`, `workspace/`, `apps/`, `catalog/`, `storage/`, and `release/` remain absent until their steps.
+Update this document in the same change set when a domain first appears or its boundary changes. STEP 02 first created `os/` and `boot/`; STEP 03 first created `storage/` and `boot/persistence/`; STEP 04 first created `installer/`; `desktop/`, `services/`, `ai/`, `workspace/`, `apps/`, `catalog/`, and `release/` remain absent until their steps.

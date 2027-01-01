@@ -1,13 +1,16 @@
 #!/bin/bash
-# KACS OS STEP 02 build wrapper for Kali Live Build.
+# KACS OS STEP 04 + XFCE desktop foundation build wrapper for Kali Live Build.
 # Run as root inside the isolated WSL2 Kali build environment:
 #   bash /mnt/d/KACS\ OS/os/live-build/build-kacs.sh
 #
 # This script:
 #   1. Verifies/checks out the pinned kali-live upstream commit.
 #   2. Works in a fresh copy under /root/kacs (native ext4, not DrvFs).
-#   3. Overlays the KACS variant, boot configs, Plymouth theme and assets.
-#   4. Patches ISO metadata / removes the installer stage from upstream auto/config.
+#   3. Overlays the KACS variant, boot configs, Plymouth theme, installer,
+#      Kali XFCE package list and unmodified assets (wallpapers included for
+#      later KACS rebranding).
+#   4. Patches ISO metadata / removes the upstream debian-installer stage (KACS
+#      ships its own graphical installer under installer/kacs_installer).
 #   5. Runs Kali's ./build.sh against the pinned kali-last-snapshot branch.
 #   6. Copies ISO, logs, checksums, config snapshot and package manifest to build/output.
 
@@ -18,7 +21,7 @@ KALI_LIVE_COMMIT="${KALI_LIVE_COMMIT:-adb2e38941662f105b57134e0155ec468da294ad}"
 KALI_BRANCH="${KALI_BRANCH:-kali-last-snapshot}"
 KALI_ARCH="${KALI_ARCH:-amd64}"
 KACS_VARIANT="${KACS_VARIANT:-kacs}"
-KACS_VERSION="${KACS_VERSION:-2026.4-step02}"
+KACS_VERSION="${KACS_VERSION:-2026.4-step04-xfce}"
 KACS_HOSTNAME="${KACS_HOSTNAME:-kacs}"
 BUILD_MIRROR="${BUILD_MIRROR:-http://http.kali.org/kali}"
 
@@ -45,8 +48,11 @@ done
 for path in \
   "$ASSETS_DIR/Boot/Bootpage.jpeg" \
   "$ASSETS_DIR/Boot/grub-background.jpeg" \
+  "$ASSETS_DIR/Wallpaper/Default.jpeg" \
   "$ASSETS_DIR/icon.png" \
   "$REPO_DIR/os/live-build/kali-config/variant-kacs" \
+  "$REPO_DIR/installer/kacs_installer/__init__.py" \
+  "$REPO_DIR/installer/kacs_installer/ui/app.py" \
   "$REPO_DIR/boot/grub" \
   "$REPO_DIR/boot/plymouth" \
   "$REPO_DIR/boot/syslinux"; do
@@ -123,6 +129,11 @@ ASSET_INCLUDE="$VARIANT_DIR/includes.chroot/usr/share/kacs/assets"
 mkdir -p "$ASSET_INCLUDE"
 cp "$ASSETS_DIR/Boot/Bootpage.jpeg" "$ASSET_INCLUDE/bootpage.jpeg"
 cp "$ASSETS_DIR/icon.png" "$ASSET_INCLUDE/icon.png"
+# Prepare wallpapers for the later KACS desktop rebranding stage. They are
+# copied byte-for-byte and are not applied as the default desktop background.
+WALLPAPER_INCLUDE="$ASSET_INCLUDE/wallpapers"
+mkdir -p "$WALLPAPER_INCLUDE"
+cp "$ASSETS_DIR"/Wallpaper/*.jpeg "$WALLPAPER_INCLUDE"/
 
 ICON_DEST="$VARIANT_DIR/includes.chroot/usr/share/icons/hicolor/1024x1024/apps"
 mkdir -p "$ICON_DEST"
@@ -134,11 +145,33 @@ cp "$REPO_DIR/boot/plymouth/kacs.plymouth" "$PLY_DEST/kacs.plymouth"
 cp "$REPO_DIR/boot/plymouth/kacs.script" "$PLY_DEST/kacs.script"
 convert "$ASSETS_DIR/Boot/Bootpage.jpeg" "$PLY_DEST/bootpage.png"
 
+# STEP 04: KACS graphical installer backend/UI and installed-system GRUB theme.
+log "Copying KACS installer package and installed-system GRUB theme"
+INSTALLER_PY_DEST="$VARIANT_DIR/includes.chroot/usr/lib/python3/dist-packages"
+mkdir -p "$INSTALLER_PY_DEST"
+rm -rf "$INSTALLER_PY_DEST/kacs_installer"
+cp -a "$REPO_DIR/installer/kacs_installer" "$INSTALLER_PY_DEST/kacs_installer"
+find "$INSTALLER_PY_DEST/kacs_installer" -type d -name '__pycache__' -prune -exec rm -rf {} +
+find "$INSTALLER_PY_DEST/kacs_installer" -type f -name '*.pyc' -delete
+
+GRUB_THEME_INSTALL="$VARIANT_DIR/includes.chroot/usr/share/kacs/grub"
+mkdir -p "$GRUB_THEME_INSTALL"
+cp "$REPO_DIR/boot/grub/theme/theme.txt" "$GRUB_THEME_INSTALL/theme.txt"
+if [ -f "$REPO_DIR/boot/grub/theme/theme-fallback.txt" ]; then
+  cp "$REPO_DIR/boot/grub/theme/theme-fallback.txt" "$GRUB_THEME_INSTALL/theme-fallback.txt"
+fi
+cp "$ASSETS_DIR/Boot/grub-background.jpeg" "$GRUB_THEME_INSTALL/grub-background.jpeg"
+
 ISOLINUX_DEST="$VARIANT_DIR/includes.binary/isolinux"
 mkdir -p "$ISOLINUX_DEST"
 convert "$ASSETS_DIR/Boot/grub-background.jpeg" "$ISOLINUX_DEST/splash.png"
 
 find "$VARIANT_DIR/hooks" -type f -name '*.chroot' -exec chmod +x {} \;
+
+# Preserve the KACS build inputs before lb build/clean removes generated config.
+cp "$CONFIG" "$OUT_REPO/auto-config-${KACS_VERSION}.txt"
+tar -C "$WORK_DIR" -czf "$OUT_REPO/kacs-live-build-config-${KACS_VERSION}.tar.gz" \
+  auto/config kali-config/variant-kacs
 
 log "Starting Kali Live Build: branch=$KALI_BRANCH arch=$KALI_ARCH variant=$KACS_VARIANT version=$KACS_VERSION"
 cd "$WORK_DIR"
@@ -157,10 +190,6 @@ ISO_WSL="$OUT_WSL/$ISO_NAME"
 
 log "Copying ISO and build artifacts to ignored repo output: $OUT_REPO"
 cp -f "$ISO_WSL" "$OUT_REPO/$ISO_NAME"
-# Preserve a snapshot of the final live-build configuration for provenance.
-tar -C "$WORK_DIR" -czf "$OUT_REPO/kacs-live-build-config-${KACS_VERSION}.tar.gz" \
-  auto/config config
-cp "$CONFIG" "$OUT_REPO/auto-config-${KACS_VERSION}.txt"
 cp -f "$ISO_WSL.log" "$OUT_REPO/$ISO_NAME.log"
 cp -f "$ISO_WSL.sha512sum" "$OUT_REPO/$ISO_NAME.sha512sum"
 ( cd "$OUT_REPO" && sha256sum "$ISO_NAME" > "$ISO_NAME.sha256" && wc -c "$ISO_NAME" > "$ISO_NAME.size" )
@@ -204,8 +233,8 @@ ISO_SHA512="$(cd "$OUT_REPO" && sha512sum "$ISO_NAME" | awk '{print $1}')"
 PACKAGE_COUNT="$(wc -l < "$MANIFEST" | tr -d ' ')"
 
 cat > "$OUT_REPO/BUILD_INFO.txt" <<EOF
-KACS OS STEP 02 build provenance
-================================
+KACS OS STEP 04 + XFCE desktop foundation build provenance
+===========================================================
 Build date (UTC): $BUILD_DATE_UTC
 ISO filename: $ISO_NAME
 ISO size (bytes): $ISO_SIZE_BYTES
@@ -230,8 +259,11 @@ Installed package count in manifest: $PACKAGE_COUNT
 Build command (in fresh worktree):
 ./build.sh --arch $KALI_ARCH --branch $KALI_BRANCH --variant $KACS_VARIANT --version $KACS_VERSION --hostname $KACS_HOSTNAME --mirror $BUILD_MIRROR --output $OUT_WSL
 
-Scope limitations: Live prototype only. No persistence, installer, desktop shell,
-AI runtime or AI model artifacts are implemented in this build.
+Scope limitations: STEP 04 live installer prototype with an unbranded Kali
+XFCE desktop foundation. The graphical installer, dual-boot detection and
+Kali XFCE desktop are included. KACS desktop rebranding, Secure Boot,
+automatic partition resizing, physical hardware validation, AI runtime and AI
+model artifacts are not included in this build.
 EOF
 
 hash_assets > "$OUT_REPO/asset-hashes-after.txt"

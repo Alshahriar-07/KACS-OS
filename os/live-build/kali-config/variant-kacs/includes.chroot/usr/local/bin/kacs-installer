@@ -1,0 +1,3 @@
+#!/bin/sh
+# KACS OS installer command-line interface (diagnostics and scripted installs).
+exec python3 -m kacs_installer "$@"

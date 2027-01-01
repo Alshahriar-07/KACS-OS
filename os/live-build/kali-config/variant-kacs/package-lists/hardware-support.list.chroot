@@ -1,8 +1,13 @@
-# KACS minimal live profile: firmware, CPU microcode and console keyboard data.
-# STEP 02 has no desktop session, so Xorg video/input driver packages are omitted.
+# KACS live profile: firmware, graphics/input drivers, CPU microcode and
+# console keyboard data. The Xorg drivers match Kali's common hardware-support
+# list so the XFCE desktop and graphical installer can drive virtual/physical
+# displays and input devices.
 kali-linux-firmware
+kali-linux-firmware-graphics
 #if ARCHITECTURES amd64
 amd64-microcode
 intel-microcode
 #endif
+xserver-xorg-input-all
+xserver-xorg-video-all
 console-data

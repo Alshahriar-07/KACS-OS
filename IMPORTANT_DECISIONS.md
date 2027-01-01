@@ -25,7 +25,7 @@
 | ADR-015 | Agent activity must be observable and auditable; running work must be interruptible. | Accepted — security requirement |
 | ADR-016 | Kali tools are distributed through preinstalled and optional packages. | Accepted — product decision |
 
-## Engineering/governance decisions (ADR-017 … ADR-020)
+## Engineering/governance decisions (ADR-017 … ADR-021)
 
 | ID | Decision | Status |
 |---|---|---|
@@ -33,6 +33,7 @@
 | ADR-018 | 20 GB OS + 8 GB persistence on a nominal 32 GB USB is not approved. | Accepted — sizing constraint; final layout open |
 | ADR-019 | Root project-context files are canonical; `PROJECT DOCS/` holds detailed specs; `PLAN/` is a frozen historical archive. | Accepted — STEP 01 |
 | ADR-020 | Use the documented domain-separated target repository structure and create directories only when they receive real content. | Accepted — STEP 01 target structure |
+| ADR-021 | The KACS installer prototype is a custom modular Python backend with a GTK3 wizard integrated into the live-build ISO (boot-menu entry with `kacs.installer=1`), not Calamares or Debian Installer. | Accepted — STEP 04 prototype; OQ-002 prototype question resolved, physical-hardware and release validation still open |
 
 ## Proposed, not decided
 

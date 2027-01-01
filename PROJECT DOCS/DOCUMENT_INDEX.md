@@ -7,7 +7,7 @@ Central map of detailed subsystem specifications and project records. The canoni
 - [README.md](../README.md) — entry point and current baseline
 - [PROJECT_BRAIN.md](../PROJECT_BRAIN.md) — product identity, architecture, constraints, documentation authority
 - [PROJECT_STATUS.md](../PROJECT_STATUS.md) — actual status and evidence
-- [IMPORTANT_DECISIONS.md](../IMPORTANT_DECISIONS.md) — canonical decision register (ADR-001..ADR-020)
+- [IMPORTANT_DECISIONS.md](../IMPORTANT_DECISIONS.md) — canonical decision register (ADR-001..ADR-021)
 - [OPEN_QUESTIONS.md](../OPEN_QUESTIONS.md) — open questions register (OQ-001..OQ-022)
 - [AI_AGENT_WORK_PROTOCOL.md](../AI_AGENT_WORK_PROTOCOL.md) — mandatory working protocol
 - [TRACE.md](../TRACE.md) — requirement traceability (KOS-001..KOS-015)
@@ -63,7 +63,9 @@ Active support documents:
 
 - [`02_OS_CORE/BOOT_SYSTEM.md`](02_OS_CORE/BOOT_SYSTEM.md)
 - [`02_OS_CORE/FILESYSTEM_AND_PERSISTENCE.md`](02_OS_CORE/FILESYSTEM_AND_PERSISTENCE.md)
-- [`02_OS_CORE/INSTALLER_AND_DUAL_BOOT.md`](02_OS_CORE/INSTALLER_AND_DUAL_BOOT.md)
+- [`02_OS_CORE/INSTALLER_AND_DUAL_BOOT.md`](02_OS_CORE/INSTALLER_AND_DUAL_BOOT.md) — STEP 04 installer architecture, safety model, supported configurations, test evidence (developer overview: [`installer/README.md`](../installer/README.md))
+- [`02_OS_CORE/ISO_BUILD.md`](02_OS_CORE/ISO_BUILD.md)
+- [`02_OS_CORE/KALI_BASELINE.md`](02_OS_CORE/KALI_BASELINE.md)
 - [`02_OS_CORE/KALI_INTEGRATION.md`](02_OS_CORE/KALI_INTEGRATION.md)
 - [`02_OS_CORE/KERNEL_AND_DRIVERS.md`](02_OS_CORE/KERNEL_AND_DRIVERS.md)
 - [`02_OS_CORE/LIVE_BUILD.md`](02_OS_CORE/LIVE_BUILD.md)

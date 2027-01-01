@@ -1,3 +1,6 @@
-KACS OS — Kali Agentic Cyber Security OS
-Kali Linux 2026.4 based live prototype (STEP 02)
-No persistence, installer, desktop shell, AI runtime, or AI models in this build.
+KACS OS - Kali Agentic Cyber Security OS
+Kali Linux 2026.4 based live system (STEP 04 installer + XFCE desktop foundation)
+Boot menu: "KACS OS Live (temporary session)" or "Install KACS OS (graphical installer)".
+The default live session starts the Kali XFCE desktop as user kali (password kali).
+The installer modifies a disk only after the explicit confirmation phrase is typed.
+Limitations: Secure Boot unsupported; physical hardware not validated; desktop is unbranded Kali XFCE; no AI runtime.

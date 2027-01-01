@@ -1,0 +1,17 @@
+# KACS OS desktop foundation: Kali XFCE live desktop.
+# Uses Kali's upstream xfce-light package selection (no Kali tool catalog):
+#   kali-linux-core, kali-desktop-live, kali-desktop-xfce
+# The optional KACS visual rebranding is intentionally not applied here.
+kali-linux-core
+kali-desktop-live
+kali-desktop-xfce
+
+# Desktop integration that live-build skips because it installs with
+# APT::Install-Recommends=false; these are Recommends of the Kali XFCE stack.
+gvfs-backends
+gvfs-fuse
+thunar-volman
+tumbler
+udisks2
+xdg-user-dirs
+libgl1-mesa-dri
