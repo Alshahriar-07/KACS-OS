@@ -1,5 +1,5 @@
 #!/bin/bash
-# KACS OS STEP 04 + XFCE desktop foundation build wrapper for Kali Live Build.
+# KACS OS STEP 05 desktop experience build wrapper for Kali Live Build.
 # Run as root inside the isolated WSL2 Kali build environment:
 #   bash /mnt/d/KACS\ OS/os/live-build/build-kacs.sh
 #
@@ -21,7 +21,7 @@ KALI_LIVE_COMMIT="${KALI_LIVE_COMMIT:-adb2e38941662f105b57134e0155ec468da294ad}"
 KALI_BRANCH="${KALI_BRANCH:-kali-last-snapshot}"
 KALI_ARCH="${KALI_ARCH:-amd64}"
 KACS_VARIANT="${KACS_VARIANT:-kacs}"
-KACS_VERSION="${KACS_VERSION:-2026.4-step04-xfce}"
+KACS_VERSION="${KACS_VERSION:-2026.4-step05-desktop}"
 KACS_HOSTNAME="${KACS_HOSTNAME:-kacs}"
 BUILD_MIRROR="${BUILD_MIRROR:-http://http.kali.org/kali}"
 
@@ -51,6 +51,10 @@ for path in \
   "$ASSETS_DIR/Wallpaper/Default.jpeg" \
   "$ASSETS_DIR/icon.png" \
   "$REPO_DIR/os/live-build/kali-config/variant-kacs" \
+  "$REPO_DIR/os/live-build/kali-config/variant-kacs/includes.chroot/usr/share/themes/KACS-Dark/gtk-3.0/gtk.css" \
+  "$REPO_DIR/os/live-build/kali-config/variant-kacs/includes.chroot/usr/share/icons/KACS/index.theme" \
+  "$REPO_DIR/os/live-build/kali-config/variant-kacs/includes.chroot/etc/xdg/xfce4/panel/default.xml" \
+  "$REPO_DIR/os/live-build/kali-config/variant-kacs/includes.chroot/etc/lightdm/lightdm-gtk-greeter.conf" \
   "$REPO_DIR/installer/kacs_installer/__init__.py" \
   "$REPO_DIR/installer/kacs_installer/ui/app.py" \
   "$REPO_DIR/boot/grub" \
@@ -129,8 +133,8 @@ ASSET_INCLUDE="$VARIANT_DIR/includes.chroot/usr/share/kacs/assets"
 mkdir -p "$ASSET_INCLUDE"
 cp "$ASSETS_DIR/Boot/Bootpage.jpeg" "$ASSET_INCLUDE/bootpage.jpeg"
 cp "$ASSETS_DIR/icon.png" "$ASSET_INCLUDE/icon.png"
-# Prepare wallpapers for the later KACS desktop rebranding stage. They are
-# copied byte-for-byte and are not applied as the default desktop background.
+# Copy wallpapers byte-for-byte. Default.jpeg is referenced by the STEP 05
+# desktop and LightDM configs; the staged alternatives remain available.
 WALLPAPER_INCLUDE="$ASSET_INCLUDE/wallpapers"
 mkdir -p "$WALLPAPER_INCLUDE"
 cp "$ASSETS_DIR"/Wallpaper/*.jpeg "$WALLPAPER_INCLUDE"/
@@ -233,7 +237,7 @@ ISO_SHA512="$(cd "$OUT_REPO" && sha512sum "$ISO_NAME" | awk '{print $1}')"
 PACKAGE_COUNT="$(wc -l < "$MANIFEST" | tr -d ' ')"
 
 cat > "$OUT_REPO/BUILD_INFO.txt" <<EOF
-KACS OS STEP 04 + XFCE desktop foundation build provenance
+KACS OS STEP 05 desktop experience build provenance
 ===========================================================
 Build date (UTC): $BUILD_DATE_UTC
 ISO filename: $ISO_NAME
@@ -259,11 +263,14 @@ Installed package count in manifest: $PACKAGE_COUNT
 Build command (in fresh worktree):
 ./build.sh --arch $KALI_ARCH --branch $KALI_BRANCH --variant $KACS_VARIANT --version $KACS_VERSION --hostname $KACS_HOSTNAME --mirror $BUILD_MIRROR --output $OUT_WSL
 
-Scope limitations: STEP 04 live installer prototype with an unbranded Kali
-XFCE desktop foundation. The graphical installer, dual-boot detection and
-Kali XFCE desktop are included. KACS desktop rebranding, Secure Boot,
-automatic partition resizing, physical hardware validation, AI runtime and AI
-model artifacts are not included in this build.
+Scope limitations: STEP 05 adds the KACS desktop experience on the existing
+Kali XFCE foundation (KACS-Dark theme, KACS icon theme with inherited authentic
+application icons, Default.jpeg wallpaper, attached right-edge vertical panel,
+Whisker launcher, KACS shortcuts, Qt/QTerminal palette and LightDM branding).
+The STEP 04 graphical installer, dual-boot detection and Kali XFCE foundation
+remain included. Blur/picom effects are not enabled by default; no new desktop
+packages were added. Secure Boot, automatic partition resizing, physical
+hardware validation, AI runtime and AI model artifacts are not included.
 EOF
 
 hash_assets > "$OUT_REPO/asset-hashes-after.txt"

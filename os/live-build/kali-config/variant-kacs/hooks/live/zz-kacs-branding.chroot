@@ -10,8 +10,44 @@ test -f /usr/share/kacs/assets/bootpage.jpeg
 test -f /usr/share/kacs/assets/icon.png
 test -f /usr/share/icons/hicolor/1024x1024/apps/kacs.png
 
+# STEP 05: verify the KACS desktop theme, icon theme, wallpaper and configs.
+test -f /usr/share/kacs/assets/wallpapers/Default.jpeg
+test -f /usr/share/themes/KACS-Dark/gtk-3.0/gtk.css
+test -f /usr/share/themes/KACS-Dark/xfwm4/themerc
+test -f /usr/share/themes/KACS-Dark/index.theme
+test -f /usr/share/icons/KACS/index.theme
+test -f /usr/share/qtermwidget6/color-schemes/KACS-Dark.colorscheme
+test -f /usr/share/qt5ct/colors/KACS-Dark.conf
+test -f /usr/share/qt6ct/colors/KACS-Dark.conf
+for size in 16 24 32 48 64 128 256 512; do
+  test -f "/usr/share/icons/KACS/${size}x${size}/apps/kacs.png"
+done
+grep -Fq 'value="KACS-Dark"' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+grep -Fq 'value="KACS"' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
+grep -Fq 'value="/usr/share/kacs/assets/wallpapers/Default.jpeg"' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+grep -Fq 'value="p=2;x=0;y=0"' /etc/xdg/xfce4/panel/default.xml
+grep -Fq '<property name="mode" type="uint" value="1"/>' /etc/xdg/xfce4/panel/default.xml
+grep -Fq 'button-icon=kacs' /etc/xdg/xfce4/whiskermenu/defaults.rc
+grep -Fq '&lt;Super&gt;&lt;Shift&gt;s' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml
+grep -Fq 'theme-name = KACS-Dark' /etc/lightdm/lightdm-gtk-greeter.conf
+grep -Fq 'icon-theme-name = KACS' /etc/lightdm/lightdm-gtk-greeter.conf
+grep -Fq 'background = /usr/share/kacs/assets/wallpapers/Default.jpeg' /etc/lightdm/lightdm-gtk-greeter.conf
+grep -Fq 'colorScheme=KACS-Dark' /etc/xdg/qterminal.org/qterminal.ini
+grep -Fq 'fontFamily=IBM Plex Mono' /etc/xdg/qterminal.org/qterminal.ini
+python3 - <<'PY'
+import xml.etree.ElementTree as ET
+for path in (
+    '/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml',
+    '/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml',
+    '/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml',
+    '/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml',
+    '/etc/xdg/xfce4/panel/default.xml',
+):
+    ET.parse(path)
+PY
+
 # Confirm the Kali XFCE desktop foundation and its display manager reached the
-# chroot (the desktop is intentionally unbranded in this stage).
+# chroot.
 test -f /usr/bin/startxfce4
 test -f /usr/bin/xfce4-session
 test -f /usr/bin/xfwm4
@@ -66,13 +102,23 @@ fi
 cat > /etc/kacs-release <<'EOF'
 KACS_OS_NAME="KACS OS"
 KACS_OS_BASE="Kali Linux 2026.4 (kali-last-snapshot)"
-KACS_OS_STEP="STEP 04 live installer + XFCE desktop foundation"
-KACS_OS_DESKTOP="Kali XFCE (unbranded foundation)"
-KACS_OS_LIMITATIONS="Secure Boot unsupported; physical hardware not validated; no automatic partition resizing; no KACS desktop rebranding; no AI runtime"
+KACS_OS_STEP="STEP 05 desktop experience + STEP 04 live installer"
+KACS_OS_DESKTOP="KACS-Dark XFCE desktop (right-edge panel, Whisker launcher, KACS wallpaper)"
+KACS_OS_LIMITATIONS="Secure Boot unsupported; physical hardware not validated; no automatic partition resizing; blur/picom disabled by default; no AI runtime"
 EOF
 
 # Keep NetworkManager enabled for live network detection and the XFCE panel.
 systemctl enable NetworkManager.service >/dev/null 2>&1 || true
+
+# Refresh icon caches so the KACS icon theme and authentic inherited icons are
+# discoverable immediately in the live session.
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -f -t /usr/share/icons/KACS >/dev/null 2>&1 || true
+  gtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true
+fi
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+fi
 
 # Rebuild initramfs so the custom Plymouth theme is available during early boot.
 update-initramfs -u -k all

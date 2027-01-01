@@ -55,6 +55,43 @@ SYSTEM_COMMANDS = [
     "echo KACS_NETWORK=$(nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device 2>/dev/null | tr '\\n' '|')",
     "echo KACS_LOGIN_SESSION=$(loginctl list-sessions --no-legend 2>/dev/null | tr '\\n' ';')",
     "if [ -e /tmp/kacs-desktop-test ]; then echo KACS_TMP=yes; else echo KACS_TMP=no; fi",
+    "echo KACS_THEME_NAME=$(grep -F 'ThemeName' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml | head -1)",
+    "echo KACS_ICON_THEME_NAME=$(grep -F 'IconThemeName' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml | head -1)",
+    "echo KACS_PANEL_POSITION_XML=$(grep -F 'position' /etc/xdg/xfce4/panel/default.xml | head -1)",
+    "echo KACS_PANEL_MODE_XML=$(grep -F '<property name=\"mode\"' /etc/xdg/xfce4/panel/default.xml | head -1)",
+    "echo KACS_PANEL_SIZE_XML=$(grep -F '<property name=\"size\"' /etc/xdg/xfce4/panel/default.xml | head -1)",
+    "echo KACS_PANEL_PLUGIN_COUNT=$(grep -c 'property name=\"plugin-[0-9]' /etc/xdg/xfce4/panel/default.xml)",
+    "echo KACS_WHISKER_ICON=$(grep '^button-icon=' /etc/xdg/xfce4/whiskermenu/defaults.rc)",
+    "echo KACS_SHORTCUT_SUPER_SHIFT_S=$(grep -c 'Super&gt;&lt;Shift&gt;s' /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-keyboard-shortcuts.xml)",
+    "echo KACS_QTERMINAL_SCHEME=$(grep '^colorScheme=' /etc/xdg/qterminal.org/qterminal.ini)",
+    "echo KACS_QTERMINAL_FONT=$(grep '^fontFamily=' /etc/xdg/qterminal.org/qterminal.ini)",
+    "echo KACS_LIGHTDM_GREETER=$(grep -E '^(theme-name|icon-theme-name|background|default-user-image) =' /etc/lightdm/lightdm-gtk-greeter.conf | tr '\\n' '|')",
+    "echo KACS_WALLPAPER_FILE=$(test -f /usr/share/kacs/assets/wallpapers/Default.jpeg && echo yes || echo no)",
+    "echo KACS_THEME_CSS=$(test -f /usr/share/themes/KACS-Dark/gtk-3.0/gtk.css && echo yes || echo no)",
+    "echo KACS_ICON_CACHE=$(test -f /usr/share/icons/KACS/icon-theme.cache && echo yes || echo no)",
+]
+
+RUNTIME_DESKTOP_COMMANDS = [
+    ". /tmp/kacs_gui_env; echo KACS_THEME_RUNTIME=$(xfconf-query -c xsettings -p /Net/ThemeName 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_ICON_THEME_RUNTIME=$(xfconf-query -c xsettings -p /Net/IconThemeName 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_XFWM_THEME_RUNTIME=$(xfconf-query -c xfwm4 -p /general/theme 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_COMPOSITING_RUNTIME=$(xfconf-query -c xfwm4 -p /general/use_compositing 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_PANEL_POSITION_RUNTIME=$(xfconf-query -c xfce4-panel -p /panels/panel-1/position 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_PANEL_MODE_RUNTIME=$(xfconf-query -c xfce4-panel -p /panels/panel-1/mode 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_PANEL_SIZE_RUNTIME=$(xfconf-query -c xfce4-panel -p /panels/panel-1/size 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_PANEL_ICON_SIZE_RUNTIME=$(xfconf-query -c xfce4-panel -p /panels/panel-1/icon-size 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_PANEL_WINDOWS=$(xwininfo -root -tree 2>/dev/null | grep -i 'xfce4-panel' | head -4 | tr '\\n' '|')",
+    ". /tmp/kacs_gui_env; echo KACS_SCREEN_GEOMETRY=$(xrandr --current 2>/dev/null | grep -m1 ' connected' | tr '\\n' '|')",
+    ". /tmp/kacs_gui_env; echo KACS_PANEL_GEOMETRY=$(for id in $(xdotool search --class xfce4-panel 2>/dev/null); do xwininfo -id $id 2>/dev/null | grep -E 'Absolute upper-left X|Absolute upper-left Y|Width:|Height:' | tr '\\n' ' '; echo; done | head -3 | tr '\\n' '|')",
+    ". /tmp/kacs_gui_env; echo KACS_WALLPAPER_RUNTIME=$(xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_WALLPAPER_RUNTIME_LEGACY=$(xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/image-path 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_THEME_FILES=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -c 'last-image')",
+    ". /tmp/kacs_gui_env; echo KACS_SHORTCUT_SUPER_SHIFT_S_RUNTIME=$(xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/default/<Super><Shift>s' 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_SHORTCUT_SUPER_E_RUNTIME=$(xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/default/<Super>e' 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_SHORTCUT_SUPER_R_RUNTIME=$(xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/default/<Super>r' 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_SHORTCUT_SUPER_L_RUNTIME=$(xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/default/<Super>l' 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_SHORTCUT_SUPER_D_RUNTIME=$(xfconf-query -c xfce4-keyboard-shortcuts -p '/xfwm4/default/<Super>d' 2>&1)",
+    ". /tmp/kacs_gui_env; echo KACS_SHORTCUT_ALT_TAB_RUNTIME=$(xfconf-query -c xfce4-keyboard-shortcuts -p '/xfwm4/default/<Alt>Tab' 2>&1)",
 ]
 
 GUI_ENV_COMMAND = (
@@ -197,6 +234,18 @@ class DesktopTest:
             if "export DISPLAY=" not in env_text:
                 return 1
 
+            runtime_text = self.serial_block(
+                "RUNTIME_DESKTOP", RUNTIME_DESKTOP_COMMANDS, timeout=90.0
+            )
+            (self.run_dir / "desktop-runtime-info.txt").write_text(
+                runtime_text, encoding="utf-8"
+            )
+            self.results["runtime_desktop_info"] = {
+                line.split("=", 1)[0]: line.split("=", 1)[1]
+                for line in runtime_text.splitlines()
+                if line.startswith("KACS_") and "=" in line
+            }
+
             # Application menu (Whisker menu).
             self.run_gui("xfce4-popup-whiskermenu", wait=2.0)
             self.shoot("02-application-menu")
@@ -228,7 +277,7 @@ class DesktopTest:
                 "NOTIFY",
                 [
                     ". /tmp/kacs_gui_env; notify-send -a 'KACS OS' "
-                    "'Desktop foundation test' 'XFCE notifications are working.'"
+                    "'KACS desktop test' 'XFCE notifications are working.'"
                 ],
                 timeout=15.0,
             )
@@ -289,6 +338,38 @@ class DesktopTest:
                     # Allow xfdesktop to draw the wallpaper after the new session starts.
                     time.sleep(10.0)
                     self.shoot("09-relogin-desktop")
+
+                    # Lock-screen appearance check (KACS-Dark theme). Unlock with the
+                    # documented live password; this does not gate the main result.
+                    self.serial_block(
+                        "LOCK",
+                        [
+                            ". /tmp/kacs_gui_env; xflock4 >/tmp/kacs-lock.log 2>&1 & "
+                            "echo KACS_LOCK_REQUESTED=1"
+                        ],
+                        timeout=15.0,
+                    )
+                    time.sleep(4.0)
+                    self.shoot("10-lock-screen")
+                    self.serial_block(
+                        "UNLOCK",
+                        [
+                            ". /tmp/kacs_gui_env; xdotool type --delay 80 kali; "
+                            "xdotool key Return; echo KACS_UNLOCK_SENT=1"
+                        ],
+                        timeout=15.0,
+                    )
+                    time.sleep(4.0)
+                    lock_out = self.serial_block(
+                        "LOCKCHECK",
+                        [
+                            ". /tmp/kacs_gui_env; echo KACS_SCREENSAVER_QUERY="
+                            "$(xfce4-screensaver-command --query 2>&1 | tr '\\n' ' ')"
+                        ],
+                        timeout=15.0,
+                    )
+                    self.results["lock_screen_check"] = lock_out
+                    self.shoot("11-unlocked-desktop")
 
             # Shutdown through ACPI/poweroff.
             before = self.vm.serial.offset()
